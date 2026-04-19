@@ -1,0 +1,82 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PuppyStatus {
+  AVAILABLE
+  RESERVED
+  REHOMED
+}
+
+enum PuppyGender {
+  MALE
+  FEMALE
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  REPLIED
+  CLOSED
+}
+
+model Puppy {
+  id          String      @id @default(cuid())
+  name        String
+  age         String
+  gender      PuppyGender
+  color       String
+  status      PuppyStatus @default(AVAILABLE)
+  description String      @db.Text
+  images      String[]    @default([])
+  price       Float?
+  birthDate   DateTime?
+  featured    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("puppies")
+}
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  name       String
+  email      String
+  phone      String?
+  interest   String?
+  message    String        @db.Text
+  status     InquiryStatus @default(NEW)
+  puppyId    String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@map("inquiries")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admin_users")
+}
+
+model SiteSettings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
